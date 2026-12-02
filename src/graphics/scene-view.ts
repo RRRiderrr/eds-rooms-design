@@ -321,7 +321,7 @@ export class SceneView {
    const leases=pendingLeases;const jobs:Promise<void>[]=[];this.library??=new MaterialLibrary(this.renderer);this.library.configureModelLoader(this.loader);
    this.shadowDirty=true;model.traverse(o=>{o.userData.instanceId=object.id;if(!(o instanceof THREE.Mesh))return;o.userData.sharedGeometry=true;o.receiveShadow=true;o.frustumCulled=true;
     const originals=Array.isArray(o.material)?o.material:[o.material];
-    const flatArtwork=['edsTimeline','edsUkraine'].includes(object.assetId)&&originals.every(mat=>!['backing','mount','3d-map'].includes(mat.userData.artworkRole));
+    const flatArtwork=['edsTimeline','edsUkraine','edsWallArt'].includes(object.assetId)&&originals.every(mat=>!['backing','mount','3d-map'].includes(mat.userData.artworkRole));
     o.castShadow=!flatArtwork&&!(object.assetId==='wallClock'&&o.parent?.userData.clockHand==='second');
     jobs.push((async()=>{const mats:THREE.Material[]=[];
      for(const raw of originals){const original=raw as THREE.MeshStandardMaterial;const isFinish=original.userData.colorVariant===defaultFinish.id&&original.userData.surface===defaultFinish.surface;

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-25T14:58:58.365Z",
+  "updatedAt": "2026-12-02T14:15:23.390Z",
   "assets": [
     {
-      "assetId": "botanicalDivider",
-      "variant": 14,
+      "assetId": "edsWallArt",
+      "variant": 7,
       "bytes": {
-        "production": 3013016,
-        "proxy": 2754004
+        "production": 735432,
+        "proxy": 735432
       }
     }
   ]

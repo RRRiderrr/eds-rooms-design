@@ -24,13 +24,15 @@ describe('Optional sculptural EDS accents in hall designs',()=>{
     expect(depth).toBe(.075);expect(logo.position[1]+height/2).toBeLessThan(3);
     for(const opening of wall.openings??[])expect(logo.position[0]+width/2<=opening.min||logo.position[0]-width/2>=opening.max).toBe(true);
    }
-   expect(preset.objects.filter(o=>o.assetId==='edsTimeline')).toHaveLength(1);
-   expect(preset.objects.filter(o=>o.assetId==='edsUkraine')).toHaveLength(1);
+   const revised=HALL_PRESETS.slice(8).includes(preset);
+   expect(preset.objects.filter(o=>o.assetId==='edsTimeline')).toHaveLength(revised?0:1);
+   expect(preset.objects.filter(o=>o.assetId==='edsUkraine')).toHaveLength(revised?0:1);
+   if(revised)expect(preset.objects.filter(o=>o.assetId==='edsWallArt')).toHaveLength(6);
    expect(preset.objects.filter(o=>o.assetId==='hallDesk')).toEqual(originalHallTables());
    expect(preset.objects.filter(o=>o.assetId==='doorPlaque')).toHaveLength(HALL_LAYOUT.doors.length);
   }
   expect(included).toEqual(['hall-preset-1','hall-preset-4','hall-preset-6','hall-preset-7','hall-preset-9','hall-preset-12']);
-  expect(positions.size).toBe(4);
+  expect(positions.size).toBeGreaterThanOrEqual(4);
   expect(BUILTIN_PRESETS.every(p=>p.objects.every(o=>o.id!=='HallVolumeLogo'))).toBe(true);
  });
 

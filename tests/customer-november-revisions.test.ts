@@ -22,6 +22,20 @@ describe('Customer brand and room revisions',()=>{
   expect((logo.match(/<svg\b/g)??[])).toHaveLength(2);
   for(const p of BUILTIN_PRESETS.slice(1,16))expect(Object.values(p.wallFinishes).map(f=>f.mural),p.name).toEqual([7]);
  });
+ it('places the supplied substation illustration on the window-side end wall in each new meeting layout',()=>{
+  const [width,height]=getVariant('edsWallArt',7).dimensions;
+  expect(width).toBe(5.3);expect(height).toBeCloseTo(5.3*775/1455);
+  for(const config of BUILTIN_PRESETS.slice(16)){
+   const art=config.objects.filter(o=>o.id==='MeetingSubstationWallArt');
+   expect(art,config.presetId).toHaveLength(1);
+   expect(art[0]).toMatchObject({assetId:'edsWallArt',variant:7,wallId:'east',regionId:'meeting',material:'original'});
+   expect(art[0].position[2]).toBeCloseTo(.30);expect(art[0].position[1]-height/2).toBeGreaterThan(.07);
+   expect(art[0].rotation).toBeCloseTo(-Math.PI/2);
+   expect(config.objects.some(o=>o.assetId==='board'&&o.variant===1&&o.wallId==='near')).toBe(true);
+   expect(config.wallFinishes.west?.mural).toBeTruthy();
+  }
+  for(const config of BUILTIN_PRESETS.slice(0,16))expect(config.objects.some(o=>o.id==='MeetingSubstationWallArt')).toBe(false);
+ });
  it('adds complete meeting layouts and consistently specified hall variants',()=>{
   expect(BUILTIN_PRESETS).toHaveLength(22);expect(HALL_PRESETS).toHaveLength(14);
   const meeting=BUILTIN_PRESETS.slice(16),murals=new Set<number>(),types=new Set<string>(),sofaLayouts=new Set<string>(),sofaModels=new Set<number>();let logoCount=0,sofaCount=0;
@@ -35,7 +49,7 @@ describe('Customer brand and room revisions',()=>{
    expect(m.some(o=>o.assetId==='rug'),p.name).toBe(false);
    expect(m.length,p.name).toBeGreaterThanOrEqual(8);
    const logo=m.filter(o=>o.assetId==='edsSignage'&&o.variant===6);
-   expect(logo.every(o=>o.wallId==='east'),p.name).toBe(true);logoCount+=logo.length;
+   expect(logo.every(o=>o.wallId==='near'),p.name).toBe(true);logoCount+=logo.length;
    const sofa=m.find(o=>o.assetId==='sofa');if(sofa){sofaCount++;sofaModels.add(sofa.variant);sofaLayouts.add(`${sofa.variant}:${sofa.position.join(',')}:${sofa.rotation}`);}
    const finishes=Object.values(p.wallFinishes).filter(f=>!!f.mural);
    expect(finishes,p.name).toHaveLength(1);expect(finishes[0].mural,p.name).not.toBe(7);murals.add(finishes[0].mural!);

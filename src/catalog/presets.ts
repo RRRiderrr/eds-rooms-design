@@ -73,14 +73,19 @@ for(let i=0;i<6;i++){
   item('MeetingSeatC','chair',i%3+1,.86,-.76,-pi/2,i%2?'blue':'graphite'),item('MeetingSeatD','chair',i%3+1,.86,.46,-pi/2,i%2?'blue':'graphite'),
   item('MainSofa','sofa',[4,1,3,4,1,2][i],-1.98,[-1.52,-1.4,-1.45,-1.52,-1.4,-1.45][i],pi/2,sofas[i]),
   item('LoungeChair','armchair',i%3+1,1.95,-1.18,-pi/3,i%2?'oat':'sage'),
-  item('Storage','storage',i%3+1,2.2,[.65,.45,.8,.5,.85,.6][i],-pi/2,wood),
+  // Keep the storage furniture against the door wall, leaving the illustrated
+  // east wall visible while preserving the existing shelf and cabinet variants.
+  item('Storage','storage',i%3+1,.1,-2.78,0,wood),
   item('PlantA','plant',i%3+1,2.23,2.32,0,i%2?'clay':'white'),
   item('PlantB','plant',3,-2.23,2.45,0,'white'),
   item('ReadingLight','floorLamp',i%2+1,-2.23,.6,0,i%2?'white':'black'),
   accessory('DeskLaptop',0,-.15,.74,2),
-  wall('MarkerBoard','board',1,'near',-1.2,1.7,'white'),
-  wall('Artwork','art',i%3+1,'east',-1.1,1.45),
-  ...(i%2===0?[wall('MeetingLogo','edsSignage',6,'east',.7,2.45,'original')]:[wall('AcousticEast','acousticPanel',i%3+1,'east',.75,1.8,i%3===0?'blue':'oat')]),
+  wall('MarkerBoard','board',1,'near',-1.08,1.7,'white'),
+  wall('Artwork','art',i%3+1,'near',.55,i%3===1?1.75:1.45),
+  ...(i%2===0?[wall('MeetingLogo','edsSignage',6,'near',1.7,2.6,'original')]:[wall('AcousticEast','acousticPanel',i%3+1,'near',-2.15,1.8,i%3===0?'blue':'oat')]),
+  // The photo shows the door wall to the left and the window to the right:
+  // this is the east wall, with the illustration reaching toward the window.
+  wall('MeetingSubstationWallArt','edsWallArt',7,'east',.30,.085+5.3*775/1455/2,'original'),
  ]));
 }
 function deepFreeze<T>(value:T):T { if(value&&typeof value==='object') {Object.freeze(value); Object.values(value).forEach(v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v))deepFreeze(v);});}return value; }
@@ -163,6 +168,20 @@ function hallVolumeLogo(style:number):SceneObject[] {
  const placement=placements[style];if(!placement)return[];
  return [{id:'HallVolumeLogo',assetId:'edsSignage',variant:6,material:'original',regionId:'hall',...wallAnchor('wall-38',placement[0],placement[1],getVariant('edsSignage',6).dimensions[2],hallWallRoom)}];
 }
+/** Client-supplied artwork is split across the same door-separated wall bays
+ * shown in the mockups. The transformer diagram faces into the hall from the
+ * meeting-room wall; each transparent part stays independently editable. */
+function hallClientWallArt():SceneObject[]{
+ const layout:[string,number,string,number,number][]=[
+  ['HallArtworkSolar',3,'wall-38',-21.93,1.55],
+  ['HallArtworkHistory',4,'wall-38',-16.00,1.55],
+  ['HallArtworkTransformer',1,'wall-38',15.10,1.45],
+  ['HallArtworkShipments',2,'wall-38',21.50,1.50],
+  ['HallArtworkDiagram',5,'wall-21',-1.00,1.55],
+  ['HallArtworkLogo',6,'wall-21',1.95,2.62],
+ ];
+ return layout.map(([id,variant,wallId,along,y])=>({id,assetId:'edsWallArt',variant,material:'original',regionId:'hall',...wallAnchor(wallId,along,y,getVariant('edsWallArt',variant).dimensions[2],hallWallRoom)}));
+}
 /** Artwork on the hall-facing entrance wall seen in the Blender viewport.
  * Leave the door and its painted wayfinding strip clear. Each piece remains an
  * independent editable wall graphic, so its placement and layers can be changed. */
@@ -243,7 +262,8 @@ for(let i=0;i<6;i++){
  config.presetId=config.basePresetId=`hall-preset-${n}`;config.name=`${n}: Нова · зелена зона ${i+1}`;
  config.regionPresets.hall={presetId:config.presetId,basePresetId:config.presetId,modified:false};
  // The freestanding plant in the east lounge is replaced by storage planters.
- config.objects=config.objects.filter(object=>object.id!=='hall-plant-east');
+ // The new diagram occupies the previous motif composition on wall 21.
+ config.objects=config.objects.filter(object=>object.id!=='hall-plant-east'&&!['edsTimeline','edsUkraine'].includes(object.assetId)&&!object.id.startsWith('hall-entrance-graphic-'));
  for(const object of config.objects){
   if(object.assetId==='doorPlaque'){
    object.variant=1;object.material='eds-white';
@@ -253,7 +273,10 @@ for(let i=0;i<6;i++){
   }
   if(object.assetId==='brandDoorPanel')object.variant=3;
   if(object.id.startsWith('hall-rear-screen-')){object.variant=8+i;object.material=['sage','oak','graphite','white','sage','white'][i];}
+  // Keep the optional dimensional logo on a quiet bay, clear of the new art.
+  if(object.id==='HallVolumeLogo')Object.assign(object,wallAnchor('wall-38',-9.25,2.20,getVariant('edsSignage',6).dimensions[2],hallWallRoom));
  }
+ config.objects.push(...hallClientWallArt());
  // A separate low planted storage unit divides the west lounge from the
  // source desk banks. Its end gaps preserve circulation on both sides.
  config.objects.push(hallItem('zoning-cabinet','botanicalDivider',8+(i+2)%6,-12,-.5,pi/2,['white','oak','sage','white','graphite','oak'][i]));

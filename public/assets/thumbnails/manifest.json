@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-25T14:59:10.666Z",
+  "generatedAt": "2026-12-02T08:44:24.079Z",
   "source": "Actual optimized production GLBs, Three.js WebGL2 + shared PBR material pipeline",
   "images": [
     {
@@ -1532,6 +1532,83 @@
         0.7923842414303608
       ],
       "triangles": 117474
+    },
+    {
+      "assetId": "edsWallArt",
+      "variant": 1,
+      "file": "assets/thumbnails/edsWallArt-1.webp",
+      "size": [
+        3.25,
+        2.3947367668151855,
+        0
+      ],
+      "triangles": 6
+    },
+    {
+      "assetId": "edsWallArt",
+      "variant": 2,
+      "file": "assets/thumbnails/edsWallArt-2.webp",
+      "size": [
+        3.000000012249028,
+        1.868555028754534,
+        0.007000000094994903
+      ],
+      "triangles": 266
+    },
+    {
+      "assetId": "edsWallArt",
+      "variant": 3,
+      "file": "assets/thumbnails/edsWallArt-3.webp",
+      "size": [
+        2.5,
+        1.3954802751541138,
+        0
+      ],
+      "triangles": 6
+    },
+    {
+      "assetId": "edsWallArt",
+      "variant": 4,
+      "file": "assets/thumbnails/edsWallArt-4.webp",
+      "size": [
+        4.5,
+        1.7860548496246338,
+        0
+      ],
+      "triangles": 6
+    },
+    {
+      "assetId": "edsWallArt",
+      "variant": 5,
+      "file": "assets/thumbnails/edsWallArt-5.webp",
+      "size": [
+        3,
+        2.06424880027771,
+        0
+      ],
+      "triangles": 6
+    },
+    {
+      "assetId": "edsWallArt",
+      "variant": 6,
+      "file": "assets/thumbnails/edsWallArt-6.webp",
+      "size": [
+        0.8500000238418579,
+        0.26619216799736023,
+        0
+      ],
+      "triangles": 6
+    },
+    {
+      "assetId": "edsWallArt",
+      "variant": 7,
+      "file": "assets/thumbnails/edsWallArt-7.webp",
+      "size": [
+        4,
+        2.13068025757622,
+        0
+      ],
+      "triangles": 6
     }
   ]
 }

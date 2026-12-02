@@ -12,6 +12,12 @@ describe('Hall entrance artwork',()=>{
   const designs=new Set<string>();
   for(const preset of HALL_PRESETS){
    const objects=preset.objects.filter(o=>o.id.startsWith('hall-entrance-graphic-'));
+   if(HALL_PRESETS.slice(8).includes(preset)){
+    expect(objects).toHaveLength(0);
+    const art=preset.objects.filter(o=>o.assetId==='edsWallArt'&&o.wallId==='wall-21');
+    expect(art.map(o=>o.variant).sort((a,b)=>a-b)).toEqual([5,6]);
+    continue;
+   }
    expect(objects.length).toBeGreaterThanOrEqual(5);designs.add(JSON.stringify(objects.map(o=>[o.variant,o.position,o.graphic])));
    expect(new Set(objects.map(o=>wallGraphicFor(o).width)).size).toBeGreaterThanOrEqual(4);
    expect(objects.every(o=>[1,2,5,6].includes(o.variant)&&wallGraphicFor(o).angle===0)).toBe(true);

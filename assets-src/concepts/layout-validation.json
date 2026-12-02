@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-11-25T14:58:52.581Z",
+  "checkedAt": "2026-12-02T14:15:13.529Z",
   "presets": [
     {
       "id": "builtin-0",
@@ -101,37 +101,37 @@
     {
       "id": "builtin-16",
       "name": "16: Нова · Тепла співпраця",
-      "objects": 91,
+      "objects": 92,
       "valid": true
     },
     {
       "id": "builtin-17",
       "name": "17: Нова · Синій акцент",
-      "objects": 91,
+      "objects": 92,
       "valid": true
     },
     {
       "id": "builtin-18",
       "name": "18: Нова · Зелена зустріч",
-      "objects": 91,
+      "objects": 92,
       "valid": true
     },
     {
       "id": "builtin-19",
       "name": "19: Нова · Точність",
-      "objects": 91,
+      "objects": 92,
       "valid": true
     },
     {
       "id": "builtin-20",
       "name": "20: Нова · Неформальний діалог",
-      "objects": 91,
+      "objects": 92,
       "valid": true
     },
     {
       "id": "builtin-21",
       "name": "21: Нова · Світла майстерня",
-      "objects": 91,
+      "objects": 92,
       "valid": true
     },
     {
@@ -185,37 +185,37 @@
     {
       "id": "hall-preset-8",
       "name": "8: Нова · зелена зона 1",
-      "objects": 76,
+      "objects": 75,
       "valid": true
     },
     {
       "id": "hall-preset-9",
       "name": "9: Нова · зелена зона 2",
-      "objects": 81,
+      "objects": 80,
       "valid": true
     },
     {
       "id": "hall-preset-10",
       "name": "10: Нова · зелена зона 3",
-      "objects": 80,
+      "objects": 79,
       "valid": true
     },
     {
       "id": "hall-preset-11",
       "name": "11: Нова · зелена зона 4",
-      "objects": 81,
+      "objects": 80,
       "valid": true
     },
     {
       "id": "hall-preset-12",
       "name": "12: Нова · зелена зона 5",
-      "objects": 81,
+      "objects": 80,
       "valid": true
     },
     {
       "id": "hall-preset-13",
       "name": "13: Нова · зелена зона 6",
-      "objects": 79,
+      "objects": 78,
       "valid": true
     }
   ],

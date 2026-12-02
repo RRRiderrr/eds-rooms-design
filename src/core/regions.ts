@@ -14,7 +14,7 @@ export function isWallId(value: unknown): value is string { return typeof value 
 export function objectRegion(object: Pick<SceneObject, 'position' | 'assetId' | 'wallId' | 'regionId'>): DesignRegionId {
   if (isDesignRegion(object.regionId)) return object.regionId;
   if (object.wallId && /^(west|east|near|far)$/.test(object.wallId)) return 'meeting';
-  if (['edsSignage','edsTimeline','edsUkraine'].includes(object.assetId)) return 'hall';
+  if (['edsSignage','edsTimeline','edsUkraine','edsWallArt'].includes(object.assetId)) return 'hall';
   if (object.wallId && /^(west|east|near|far)$/.test(object.wallId)) return 'meeting';
   const [x, , z] = object.position, b = ROOM.bounds;
   return x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ ? 'meeting' : 'hall';

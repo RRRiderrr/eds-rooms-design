@@ -12,11 +12,13 @@ import { createPothosFoliage } from './pothos';
 import { editorPlanterTexture } from './planter-textures';
 import { createBotanicalDivider } from './botanical-dividers';
 import { createStorageBotanical } from './storage-botanical';
+import { createClientWallArt } from './client-wall-art';
 import type { AppMode, MaterialVariant } from '../core/types';
 export type MaterialPalette=Partial<Record<MaterialVariant['surface']|'black'|'glass'|'paper'|'soil',THREE.Material>>;
 export function createAssetObject(assetId:string,variantIndex:number,materialId:string,mode:AppMode='archviz',palette:MaterialPalette={}):THREE.Group {
  const group=new THREE.Group();group.name=`${assetId}:${variantIndex}:${mode}`;group.userData={assetId,variant:variantIndex,mode};if(!variantIndex)return group;
  const asset=getAsset(assetId),variant=getVariant(assetId,variantIndex),selected=getMaterial(assetId,materialId),[w,h,d]=variant.dimensions;
+  if(assetId==='edsWallArt')return createClientWallArt(variantIndex,variant.dimensions,mode==='editor');
  if(assetId==='corporateMotif'){
   const material=new THREE.MeshStandardMaterial({color:selected.color,roughness:1,metalness:0});
   material.userData={owned:true,surface:selected.surface,colorVariant:selected.id,wallGraphic:true};

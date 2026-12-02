@@ -50,7 +50,7 @@ try {
   await page.waitForFunction(i=>window.__ROOM_ATELIER__.store.state.regionPresets.meeting.presetId===`builtin-${i}`,i);
   await page.waitForFunction(()=>[...window.__ROOM_ATELIER__.view.visuals.values()].every(v=>v.mode!=='archviz'||!!v.templateKey),null,{timeout:90000});
   const info=await page.evaluate(()=>{const a=window.__ROOM_ATELIER__,o=a.store.state.objects.filter(x=>x.regionId==='meeting'),table=o.find(x=>x.assetId==='meetingTable');return {assets:o.map(x=>x.assetId),table,tableTemplate:a.view.visuals.get(table?.id)?.templateKey,board:o.find(x=>x.assetId==='board'&&x.variant===1),sofa:o.find(x=>x.assetId==='sofa'),logo:o.filter(x=>x.assetId==='edsSignage'&&x.variant===6),finishes:Object.entries(a.store.state.wallFinishes).filter(([,f])=>f.mural).map(([wall,f])=>({wall,mural:f.mural})),gl:a.view.renderer.getContext().getError()};});
-  assert(info.assets.includes('windowBar'));assert(info.assets.includes('meetingTable'));assert(info.assets.filter(x=>x==='chair').length>=4);assert(!info.assets.includes('rug'));assert.equal(info.board?.wallId,'near');assert(info.assets.length>=8);assert(info.logo.every(o=>o.wallId==='east'));if(info.logo.length)logoPresets++;
+  assert(info.assets.includes('windowBar'));assert(info.assets.includes('meetingTable'));assert(info.assets.filter(x=>x==='chair').length>=4);assert(!info.assets.includes('rug'));assert.equal(info.board?.wallId,'near');assert(info.assets.length>=8);assert(info.logo.every(o=>o.wallId==='near'));if(info.logo.length)logoPresets++;
   assert([4,5,6].includes(info.table?.variant));assert(info.tableTemplate);tableModels.add(info.table.variant);const mural=info.finishes.filter(f=>['east','west'].includes(f.wall));assert.equal(mural.length,1);assert.notEqual(mural[0].mural,7);muralVariants.add(mural[0].mural);assert.equal(info.gl,0);
   if(info.sofa){sofaModels.add(info.sofa.variant);sofaLayouts.add(JSON.stringify([info.sofa.variant,info.sofa.position,info.sofa.rotation]));}
   report.meeting.push({preset:i,assets:info.assets,sofa:info.sofa,logo:info.logo,composition:mural[0]});
@@ -61,7 +61,7 @@ try {
    await page.waitForTimeout(600);await page.locator('#viewport canvas').screenshot({path:path.join(out,`meeting-${i}-${view}.png`)});
   }
   if(info.logo.length){
-   await page.evaluate(()=>{const v=window.__ROOM_ATELIER__.view;v.camera.position.set(-1.4,1.7,-1.3);v.camera.lookAt(2.6,2,.7);v.camera.updateMatrixWorld(true);v.shadowDirty=true;});
+   await page.evaluate(()=>{const v=window.__ROOM_ATELIER__.view;v.camera.position.set(0,1.7,-1.2);v.camera.lookAt(1.7,2.6,-3.04);v.camera.updateMatrixWorld(true);v.shadowDirty=true;});
    await page.waitForTimeout(600);await page.locator('#viewport canvas').screenshot({path:path.join(out,`meeting-${i}-logo.png`)});
   }
   console.log('PASS builtin-'+i);

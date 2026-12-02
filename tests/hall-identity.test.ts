@@ -13,11 +13,21 @@ import {updateWallClockHands,wallClockAngles} from '../src/graphics/wall-clock-t
 
 describe('EDS hall identity revision',()=>{
  beforeAll(()=>configureSpace(JSON.parse(readFileSync(new URL('../public/assets/architecture/scene-space.json',import.meta.url),'utf8'))));
- it('uses two distinct corporate sign families and an applied wall12 clock in every prepared hall',()=>{
+ it('keeps the original signs in older halls and uses the supplied artwork in every new hall',()=>{
   const variants={edsTimeline:new Set<number>(),edsUkraine:new Set<number>(),wallClock:new Set<number>()};
   for(const config of [...HALL_PRESETS,...BUILTIN_PRESETS]){
    const hall=config.objects.filter(o=>objectRegion(o)==='hall'),signs=hall.filter(o=>['edsTimeline','edsUkraine'].includes(o.assetId));
-   expect(signs.map(o=>o.assetId).sort()).toEqual(['edsTimeline','edsUkraine']);
+   if(HALL_PRESETS.slice(8).includes(config)){
+    expect(signs).toHaveLength(0);
+    const artwork=hall.filter(o=>o.assetId==='edsWallArt');
+    expect(artwork.map(o=>o.variant).sort((a,b)=>a-b)).toEqual([1,2,3,4,5,6]);
+    expect(artwork.filter(o=>o.wallId==='wall-38')).toHaveLength(4);
+    expect(artwork.filter(o=>o.wallId==='wall-21')).toHaveLength(2);
+    expect(upgradeHallDecor(config)).toBe(config);
+    const restored=parsePreset(serializePreset(config),{preserveIdentity:true}).config;
+    expect(restored.objects.filter(o=>['edsTimeline','edsUkraine'].includes(o.assetId))).toHaveLength(0);
+    expect(restored.objects.filter(o=>o.assetId==='edsWallArt')).toHaveLength(6);
+   }else expect(signs.map(o=>o.assetId).sort()).toEqual(['edsTimeline','edsUkraine']);
    expect(hall.filter(o=>o.assetId==='sign'||o.assetId==='edsSignage'&&o.variant!==6)).toEqual([]);
    const clocks=hall.filter(o=>o.assetId==='wallClock');expect(clocks).toHaveLength(1);expect(clocks[0].wallId).toBe('wall-12');
    for(const o of [...signs,...clocks])variants[o.assetId as keyof typeof variants].add(o.variant);

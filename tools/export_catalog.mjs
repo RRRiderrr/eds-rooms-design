@@ -34,6 +34,7 @@ try {
   const {BUILTIN_PRESETS,HALL_PRESETS=[]}=await server.ssrLoadModule('/src/catalog/presets.ts');
   const allPresets=[...BUILTIN_PRESETS,...HALL_PRESETS];
   const {createAssetObject,disposeAssetObject}=await server.ssrLoadModule('/src/catalog/geometry.ts');
+  const {CLIENT_WALL_ART}=await server.ssrLoadModule('/src/catalog/client-wall-art.ts');
   const {validateScene}=await server.ssrLoadModule('/src/core/placement.ts');
   const {configureSpace,getPlacementRoom}=await server.ssrLoadModule('/src/core/space.ts');
   configureSpace(JSON.parse(await readFile(path.join(root,'public/assets/architecture/scene-space.json'),'utf8')));
@@ -57,6 +58,31 @@ try {
       if(!(binary instanceof ArrayBuffer))throw new Error(`Expected GLB ArrayBuffer for ${asset.id}`);
       const relative=mode==='archviz'?entry.production:entry.proxy;
       let bytes=new Uint8Array(binary);
+      if(asset.id==='edsWallArt'){
+        const io=new NodeIO().registerExtensions(ALL_EXTENSIONS),document=await io.readBinary(bytes);
+        const material=document.getRoot().listMaterials().find(m=>m.getName()==='EDS_Customer_Artwork');
+        const art=CLIENT_WALL_ART.find(d=>d.index===variant.index);
+        if(!material||!art)throw new Error(`Missing customer wall art ${variant.index}`);
+        const image=await readFile(path.join(destination,'brand','client-wall-art',art.file));
+        const texture=document.createTexture(`EDS artwork ${variant.index}`).setImage(image).setMimeType('image/png');
+        material.setBaseColorTexture(texture).setAlphaMode('BLEND');
+        // The image extends to the right and bottom edges. Repeating it makes
+        // filtered texels wrap onto the transparent top and left edges.
+        material.getBaseColorTextureInfo().setWrapS(33071).setWrapT(33071);
+        if(variant.index===2)for(let i=1;i<=5;i++){
+          const insert=document.getRoot().listMaterials().find(m=>m.getName()===`EDS_Metric_Insert_${i}`);if(!insert)throw new Error(`Missing replaceable metric insert ${i}`);
+          const data=await readFile(path.join(destination,'brand','client-wall-art',`shipment-insert-${i}.png`));
+          insert.setBaseColorTexture(document.createTexture(`Replaceable metric ${i}`).setImage(data).setMimeType('image/png')).setAlphaMode('BLEND');
+        }
+        // Textures are attached after the exporter serialises geometry, so
+        // apply the glTF top-left image convention explicitly. The live
+        // Three.js editor textures use Texture.flipY and need no such change.
+        for(const mesh of document.getRoot().listMeshes())for(const primitive of mesh.listPrimitives()){
+          const uv=primitive.getAttribute('TEXCOORD_0');if(!uv)continue;
+          const array=uv.getArray();for(let j=1;j<array.length;j+=2)array[j]=1-array[j];
+        }
+        bytes=await io.writeBinary(document);
+      }
       if(['edsSignage','doorPlaque','brandDoorPanel'].includes(asset.id)){
         const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);const document=await io.readBinary(bytes);
         await attachSignagePrints(document,path.join(root,'public'));bytes=await io.writeBinary(document);
